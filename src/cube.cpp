@@ -1,78 +1,42 @@
-#include <algorithm>
-
 #include "cube.hpp"
 #include "maths.hpp"
-#include "walls.hpp"
+#include "wall.hpp"
 
-Cube::Cube(double side, double mass) : side_(side), mass_(mass) {}
-
-Vect Cube::velocity() const {
-  return momentum_ / mass_;
+Cube::Cube(double side, double mass) : side(side), mass(mass) {
+  invMass = 1.0 / mass;
+  invInertia = side * side * mass / 6.0;
+  radius = std::sqrt(3.0) * side / 2.0;
 }
+
+Vect Cube::velocity() const { return momentum / mass; }
 
 Vect Cube::angularVelocity() const {
-  return angularMomentum_ / (mass_ * side_ * side_ / 6.0);
+  return angularMomentum / (mass * side * side / 6.0);
 }
 
-double Cube::getSide() const { return side_; }
-const Vect& Cube::getPosition() const { return position_; }
-
-void Cube::setPosition(Vect position) {
-  position_ = position;
-} // setPosition
-
-void Cube::setMomentum(Vect momentum) {
-  momentum_ = momentum;
-} // setMomentum
-
-void Cube::setAngularMomentum(Vect angularMomentum) {
-  angularMomentum_ = angularMomentum;
-} // setMomentum
-
 void Cube::update(double dt) {
-  position_ += velocity() * dt;
+  position += velocity() * dt;
 
   Quat rotation = Quat::fromRotationVector(angularVelocity() * dt);
-  orientation_ = rotation * orientation_;
-  orientation_.normalise();
+  orientation = rotation * orientation;
+  orientation.normalise();
 }
 
 Corners Cube::corners() const {
-  double hs = side_ / 2;
+  double hs = side / 2;
   return {
-    orientation_.rotate({-hs, -hs, -hs}) + position_,
-    orientation_.rotate({-hs, -hs,  hs}) + position_,
-    orientation_.rotate({-hs,  hs, -hs}) + position_,
-    orientation_.rotate({-hs,  hs,  hs}) + position_,
-    orientation_.rotate({ hs, -hs, -hs}) + position_,
-    orientation_.rotate({ hs, -hs,  hs}) + position_,
-    orientation_.rotate({ hs,  hs, -hs}) + position_,
-    orientation_.rotate({ hs,  hs,  hs}) + position_,
+    orientation.rotate({-hs, -hs, -hs}) + position,
+    orientation.rotate({-hs, -hs,  hs}) + position,
+    orientation.rotate({-hs,  hs, -hs}) + position,
+    orientation.rotate({-hs,  hs,  hs}) + position,
+    orientation.rotate({ hs, -hs, -hs}) + position,
+    orientation.rotate({ hs, -hs,  hs}) + position,
+    orientation.rotate({ hs,  hs, -hs}) + position,
+    orientation.rotate({ hs,  hs,  hs}) + position,
   };
 }
 
 void Cube::applyImpulse(const Vect& impulse, const Vect& point) {
-  momentum_ += impulse;
-  angularMomentum_ += (point - position_).cross(impulse);
-}
-
-void Cube::resolve(const Collision& col) {
-  if (col.count == 0) return;
-
-  Vect point{};
-  for (int i = 0; i < col.count; ++i) {
-    point += col.points[i];
-  }
-  point = point / col.count;
-
-  Vect r = point - position_;
-  double u = col.normal.dot(velocity() + angularVelocity().cross(r));
-
-  if (u < 0) {
-    Vect q = r.cross(col.normal);
-    double j = -2.0 * u * mass_ / (1.0 + 6.0 * q.dot(q) / (side_ * side_));
-    applyImpulse(col.normal * j, point);
-  }
-
-  position_ += col.normal * col.depth;
+  momentum += impulse;
+  angularMomentum += (point - position).cross(impulse);
 }

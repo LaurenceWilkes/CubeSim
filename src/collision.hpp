@@ -1,23 +1,16 @@
 #pragma once
 
-#include <optional>
 #include <array>
 
 #include "maths.hpp"
 #include "cube.hpp"
 
 struct Collision {
+  Cube& c;
   Vect normal;
   std::array<Vect, 8> points;
   int count = 0;
   double depth = 0;
+
+  void resolve() const;
 };
-
-struct Wall {
-  Vect normal;
-  double offset;
-
-  double dist(const Vect& pt) const;
-  std::optional<Collision> detect(const Cube& c) const;
-};
-
