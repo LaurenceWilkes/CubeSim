@@ -2,11 +2,12 @@
 #include "maths.hpp"
 #include "wall.hpp"
 
-Cube::Cube(double side, double mass) : side(side), mass(mass) {
-  invMass = 1.0 / mass;
-  invInertia = 6.0 / side * side * mass;
-  radius = std::sqrt(3.0) * side / 2.0;
-}
+Cube::Cube(double side, double mass)
+  : side(side),
+    mass(mass),
+    invMass(1.0 / mass),
+    invInertia(6.0 / (mass * side * side)),
+    radius(std::sqrt(3.0) * side / 2.0) {}
 
 Vect Cube::velocity() const { return invMass * momentum; }
 

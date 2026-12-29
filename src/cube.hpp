@@ -6,12 +6,12 @@
 using Corners = std::array<Vect, 8>;
 
 struct Cube {
-  double side;
-  double mass;
+  const double side;
+  const double mass;
 
-  double invMass;
-  double invInertia;
-  double radius;
+  const double invMass;
+  const double invInertia;
+  const double radius;
 
   Vect position;
   Quat orientation;
