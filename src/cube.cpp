@@ -4,14 +4,14 @@
 
 Cube::Cube(double side, double mass) : side(side), mass(mass) {
   invMass = 1.0 / mass;
-  invInertia = side * side * mass / 6.0;
+  invInertia = 6.0 / side * side * mass;
   radius = std::sqrt(3.0) * side / 2.0;
 }
 
-Vect Cube::velocity() const { return momentum / mass; }
+Vect Cube::velocity() const { return invMass * momentum; }
 
 Vect Cube::angularVelocity() const {
-  return angularMomentum / (mass * side * side / 6.0);
+  return invInertia * angularMomentum;
 }
 
 void Cube::update(double dt) {
