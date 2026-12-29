@@ -12,9 +12,18 @@ struct Vect {
   Vect operator+(const Vect& v) const {
     return {v.x + x, v.y + y, v.z + z};
   }
+  Vect operator-(const Vect& v) const { return {x - v.x, y - v.y, z - v.z}; }
   Vect& operator+=(const Vect& rhs) {
     x += rhs.x; y += rhs.y; z += rhs.z;
     return *this;
+  }
+  inline double dot(const Vect& o) const { return x*o.x + y*o.y + z*o.z; }
+  inline Vect cross(const Vect& o) const {
+    return {
+      y*o.z - z*o.y,
+      z*o.x - x*o.z,
+      x*o.y - y*o.x,
+    };
   }
 }; // Vect
 

@@ -1,18 +1,12 @@
 #pragma once
 
+#include <array>
 #include "maths.hpp"
 
-struct Corners {
-  Vect mmm;
-  Vect mmp;
-  Vect mpm;
-  Vect mpp;
-  Vect pmm;
-  Vect pmp;
-  Vect ppm;
-  Vect ppp;
-}; // Corners
+using Corners = std::array<Vect, 8>;
+struct Collision;
 
+// Should this be a struct?
 class Cube {
 public:
   Cube(double side, double mass);
@@ -20,6 +14,7 @@ public:
   Vect velocity() const;
   Vect angularVelocity() const;
 
+  double getSide() const;
   const Vect& getPosition() const;
 
   void setPosition(Vect position);
@@ -30,10 +25,12 @@ public:
 
   Corners corners() const;
 
+  void applyImpulse(const Vect& impulse, const Vect& point);
+
+  void resolve(const Collision& col);
+
 private:
   double side_;
-  double radius_;
-
   double mass_;
 
   Vect position_;

@@ -19,6 +19,7 @@ add_executable(cube
     src/main.cpp
     src/renderer.cpp
     src/cube.cpp
+    src/walls.cpp
 )
 
 target_compile_features(cube PRIVATE cxx_std_17)
