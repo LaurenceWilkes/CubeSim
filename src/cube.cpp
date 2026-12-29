@@ -1,6 +1,5 @@
 #include "cube.hpp"
 #include "maths.hpp"
-#include "wall.hpp"
 
 Cube::Cube(double side, double mass)
   : side(side),
