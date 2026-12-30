@@ -15,13 +15,15 @@ int main() {
   cube.position = {4.0, 0.0, 4.0};
   cube.momentum = {1.7, 0.0, 1.9};
   cube.angularMomentum = {0.2, 0.22, 0.3};
-  Renderer r(width, height, scale);
+
   const std::array<Wall, 4> walls{{
     {{ 1, 0,  0}, 0},
     {{-1, 0,  0}, -width / scale},
     {{ 0, 0,  1}, 0},
     {{ 0, 0, -1}, -height / scale},
   }};
+
+  Renderer r(width, height, scale);
   while (!r.shouldClose()) {
     r.beginFrame();
     cube.update(dt);
@@ -33,5 +35,6 @@ int main() {
     r.draw(cube);
     r.endFrame();
   }
+
   return 0;
 } // main
