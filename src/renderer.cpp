@@ -1,3 +1,6 @@
+#include <array>
+#include <algorithm>
+
 #include "renderer.hpp"
 #include "maths.hpp"
 #include "cube.hpp"
@@ -23,6 +26,18 @@ namespace {
     };
   }
 
+  struct Edge {
+    Vect a;
+    Vect b;
+    Color color;
+  };
+
+  void drawEdge(const Edge& e, int height, double scale) {
+    Vector2 a = project(e.a, height, scale);
+    Vector2 b = project(e.b, height, scale);
+    DrawLineEx(a, b, wireWidth, e.color);
+  }
+
 } // unnamed namespace
 
 Renderer::Renderer(int width, int height, double scale)
@@ -46,29 +61,30 @@ void Renderer::endFrame() const {
 }
 
 void Renderer::draw(const Cube& cube) const {
-  // Corner names give the signs of local x, y, z (m = minus, p = plus).
   Corners c = cube.corners();
-  Vector2 mmm = project(c[0], height_, scale_);
-  Vector2 mmp = project(c[1], height_, scale_);
-  Vector2 mpm = project(c[2], height_, scale_);
-  Vector2 mpp = project(c[3], height_, scale_);
-  Vector2 pmm = project(c[4], height_, scale_);
-  Vector2 pmp = project(c[5], height_, scale_);
-  Vector2 ppm = project(c[6], height_, scale_);
-  Vector2 ppp = project(c[7], height_, scale_);
+  std::array<Edge, 12> edges{{
+    {c[0], c[1], pink}, // left square
+    {c[1], c[3], yellow},
+    {c[3], c[2], pink},
+    {c[2], c[0], yellow},
+    {c[4], c[5], orange}, // right square
+    {c[5], c[7], green},
+    {c[7], c[6], orange},
+    {c[6], c[4], green},
+    {c[0], c[4], blue}, // connecting lines
+    {c[1], c[5], blue},
+    {c[2], c[6], lilac},
+    {c[3], c[7], lilac},
+  }};
 
-  DrawLineEx(mmm, mmp, wireWidth, pink); // left square
-  DrawLineEx(mmp, mpp, wireWidth, yellow);
-  DrawLineEx(mpp, mpm, wireWidth, pink);
-  DrawLineEx(mpm, mmm, wireWidth, yellow);
-  DrawLineEx(pmm, pmp, wireWidth, orange); // right square
-  DrawLineEx(pmp, ppp, wireWidth, green);
-  DrawLineEx(ppp, ppm, wireWidth, orange);
-  DrawLineEx(ppm, pmm, wireWidth, green);
-  DrawLineEx(mmm, pmm, wireWidth, blue); // connecting lines
-  DrawLineEx(mmp, pmp, wireWidth, blue);
-  DrawLineEx(mpm, ppm, wireWidth, lilac);
-  DrawLineEx(mpp, ppp, wireWidth, lilac);
+  auto comp = [](const Edge& lhs, const Edge& rhs) {
+    return lhs.a.y + lhs.b.y > rhs.a.y + rhs.b.y;
+  };
+  std::sort(edges.begin(), edges.end(), comp);
+
+  for (const Edge& edge : edges) {
+    drawEdge(edge, height_, scale_);
+  }
 }
 
 Renderer::~Renderer() {
