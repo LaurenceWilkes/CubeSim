@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CubeSim</title>
+  <style>
+    body { margin: 0; background: #101116; color: white; font: 1rem system-ui; }
+    section { height: 100vh; display: grid; place-items: center; }
+    #cube {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 1000;
+    }
+    #toggle { position: fixed; top: 1rem; right: 1rem; z-index: 1001; }
+    @media (pointer: coarse) {
+      #toggle { min-height: 44px; padding-inline: 1rem; font: inherit; }
+    }
+  </style>
+</head>
+<body>
+  <button id="toggle" type="button" aria-pressed="false" disabled>Show cube</button>
+  <canvas id="cube" aria-hidden="true" hidden></canvas>
+  <section>Top of the document</section>
+  <section>Middle</section>
+  <section>Bottom of the document</section>
+  <script type="module" src="./animation.mjs"></script>
+</body>
+</html>
